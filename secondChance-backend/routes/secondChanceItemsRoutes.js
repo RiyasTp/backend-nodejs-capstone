@@ -57,4 +57,18 @@ router.post('/', upload.single('file'), async (req, res, next) => {
   }
 });
 
+router.get('/:id', async (req, res, next) => {
+  try {
+    const db = await connectToDatabase();
+    const collection = db.collection('secondChanceItems');
+    const secondChanceItem = await collection.findOne({ id: req.params.id });
+    if (!secondChanceItem) {
+      return res.status(404).send('secondChanceItem not found');
+    }
+    res.json(secondChanceItem);
+  } catch (e) {
+    next(e);
+  }
+});
+
 module.exports = router;

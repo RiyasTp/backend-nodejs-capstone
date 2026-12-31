@@ -35,4 +35,26 @@ router.get('/', async (req, res, next) => {
   }
 });
 
+router.post('/', upload.single('file'), async (req, res, next) => {
+  try {
+    const db = await connectToDatabase();
+    const collection = db.collection('secondChanceItems');
+    const secondChanceItem = req.body;
+    const [lastItem] = await collection.find()
+      .collation({ locale: 'en', numericOrdering: true })
+      .sort({ id: -1 })
+      .limit(1)
+      .toArray();
+    secondChanceItem.id = String(lastItem ? parseInt(lastItem.id) + 1 : 1);
+    secondChanceItem.date_added = Math.floor(Date.now() / 1000);
+    if (req.file) {
+      secondChanceItem.image = `/images/${req.file.originalname}`;
+    }
+    await collection.insertOne(secondChanceItem);
+    res.status(201).json(secondChanceItem);
+  } catch (e) {
+    next(e);
+  }
+});
+
 module.exports = router;

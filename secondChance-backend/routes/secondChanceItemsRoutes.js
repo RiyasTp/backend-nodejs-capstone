@@ -47,6 +47,9 @@ router.post('/', upload.single('file'), async (req, res, next) => {
       .toArray();
     secondChanceItem.id = String(lastItem ? parseInt(lastItem.id) + 1 : 1);
     secondChanceItem.date_added = Math.floor(Date.now() / 1000);
+    if (secondChanceItem.age_years) {
+      secondChanceItem.age_years = parseFloat(secondChanceItem.age_years);
+    }
     if (req.file) {
       secondChanceItem.image = `/images/${req.file.originalname}`;
     }
